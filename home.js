@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function () {
+export function init() {
 
   // --- LOADER ---
   const loader      = document.querySelector('.loader');
@@ -29,52 +29,50 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
   // --- BACKGROUND + FADE-IN SECTIONS ---
-  (function () {
-    const vertBg           = document.querySelector('.vert-bg.animated');
-    const sections         = container.querySelectorAll('.section');
-    const visibilityTimers = new Map();
+  const vertBg           = document.querySelector('.vert-bg.animated');
+  const bgSections       = container.querySelectorAll('.section');
+  const visibilityTimers = new Map();
 
-    const getInner = sec => sec.querySelector(':scope > div');
+  const getInner = sec => sec.querySelector(':scope > div');
 
-    function updateHeight(sec) {
-      const inner = getInner(sec);
-      if (!inner) return;
-      vertBg.style.height = `${inner.offsetHeight + 120}px`;
-    }
+  function updateHeight(sec) {
+    const inner = getInner(sec);
+    if (!inner) return;
+    vertBg.style.height = `${inner.offsetHeight + 120}px`;
+  }
 
-    const obs = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        const sec = entry.target;
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      const sec = entry.target;
 
-        if (entry.isIntersecting) {
-          updateHeight(sec);
-          const timer = setTimeout(() => sec.classList.add('visible'), 150);
-          visibilityTimers.set(sec, timer);
-        } else {
-          const t = visibilityTimers.get(sec);
-          if (t) clearTimeout(t);
-          visibilityTimers.delete(sec);
-          sec.classList.remove('visible');
-        }
-      });
-    }, { root: container, rootMargin: '0px', threshold: 0.5 });
-
-    sections.forEach(sec => {
-      sec.classList.remove('visible');
-      obs.observe(sec);
-    });
-
-    window.addEventListener('load', () => {
-      for (const sec of sections) {
-        const rect = sec.getBoundingClientRect();
-        if (rect.top >= 0 && rect.top < window.innerHeight) {
-          updateHeight(sec);
-          sec.classList.add('visible');
-          break;
-        }
+      if (entry.isIntersecting) {
+        updateHeight(sec);
+        const timer = setTimeout(() => sec.classList.add('visible'), 150);
+        visibilityTimers.set(sec, timer);
+      } else {
+        const t = visibilityTimers.get(sec);
+        if (t) clearTimeout(t);
+        visibilityTimers.delete(sec);
+        sec.classList.remove('visible');
       }
     });
-  })();
+  }, { root: container, rootMargin: '0px', threshold: 0.5 });
+
+  bgSections.forEach(sec => {
+    sec.classList.remove('visible');
+    obs.observe(sec);
+  });
+
+  window.addEventListener('load', () => {
+    for (const sec of bgSections) {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top >= 0 && rect.top < window.innerHeight) {
+        updateHeight(sec);
+        sec.classList.add('visible');
+        break;
+      }
+    }
+  });
 
 
   // --- INFO PANEL + COST MODALS ---
@@ -175,9 +173,20 @@ document.addEventListener('DOMContentLoaded', function () {
   navSections.forEach(sec => navObserver.observe(sec));
 
 
+  // --- MEDIA REVEAL ---
+  document.querySelectorAll('img, video').forEach(el => {
+    const reveal = () => { el.style.opacity = '1'; };
+    if (el.tagName === 'IMG') {
+      el.complete ? reveal() : el.addEventListener('load', reveal, { once: true });
+    } else {
+      el.readyState >= 3 ? reveal() : el.addEventListener('canplay', reveal, { once: true });
+    }
+  });
+
+
   // --- PAGE RELOAD ON BACK/FORWARD CACHE ---
   window.onpageshow = function (event) {
     if (event.persisted) window.location.reload();
   };
 
-});
+}

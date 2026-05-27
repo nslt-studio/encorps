@@ -1,0 +1,14 @@
+{
+  "name": "encorps",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "tunnel": "cloudflared tunnel --url http://localhost:5173",
+    "start": "vite & sleep 2 && cloudflared tunnel --url http://localhost:5173"
+  },
+  "devDependencies": {
+    "cloudflared": "^0.7.1",
+    "vite": "^6.0.0"
+  }
+}
